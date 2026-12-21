@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: fastfood
+      POSTGRES_USER: fastfood
+      POSTGRES_PASSWORD: fastfood_demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=fastfood_demo psql -h 127.0.0.1 -U fastfood -d fastfood -tAc 'SELECT count(*) FROM menu_items'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: fastfood
+      CLICKHOUSE_USER: fastfood
+      CLICKHOUSE_PASSWORD: fastfood_demo
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - chdata:/var/lib/clickhouse
+      - ./db/clickhouse:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user fastfood --password fastfood_demo --query 'SELECT count() FROM fastfood.completed_order_facts'"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+  app:
+    build: .
+    environment: &env
+      PG_URL: jdbc:postgresql://postgres:5432/fastfood
+      PG_USER: fastfood
+      PG_PASSWORD: fastfood_demo
+      CH_URL: http://clickhouse:8123/
+      CH_USER: fastfood
+      CH_PASSWORD: fastfood_demo
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+  test:
+    profiles: [test]
+    build: .
+    environment: *env
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+    command: ["sh","-c","java -cp classes:test-classes:lib/* ffn.UnitTest && java -cp classes:test-classes:lib/* ffn.IntegrationTest"]
+volumes:
+  pgdata:
+  chdata:

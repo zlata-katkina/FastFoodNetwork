@@ -1,0 +1,17 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=0.1, nodesep=0.35, ranksep=0.4, fontname="DejaVu Sans"];
+ node [shape=box, style="rounded,filled", color="#64748b", fillcolor="#f8fafc", fontname="DejaVu Sans", fontsize=14, margin="0.10,0.07"];
+ edge [fontname="DejaVu Sans", fontsize=11, color="#475569"];
+ c [label="PurchaseController\nПредставление",fillcolor="#dbeafe"];
+ s [label="PurchaseService\nБизнес-логика",fillcolor="#dcfce7"];
+ d [label="PurchaseDao\nДоступ к данным",fillcolor="#fef3c7"];
+ c -> s -> d;
+ in [label="Веб-адаптер / Purchasing"];
+ svc [label="InventoryService\nStockItem",fillcolor="#dcfce7"];
+ port [label="InventoryPort\nUnitOfWork",fillcolor="#e0e7ff"];
+ adapter [label="PostgresInventory\nDatabase",fillcolor="#fef3c7"];
+ in -> svc;svc -> port;port -> adapter [label="реализуют",style=dashed,dir=back];
+ {rank=same;c;in}
+ {rank=same;s;svc}
+ {rank=same;d;port}
+}

@@ -1,0 +1,17 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.24, ranksep=0.25, fontname="DejaVu Sans"];
+ node [shape=box, style="rounded,filled", color="#64748b", fillcolor="#f8fafc", fontname="DejaVu Sans", fontsize=14, margin="0.12,0.08"];
+ edge [fontname="DejaVu Sans", fontsize=11, color="#475569"];
+ cmd [label="Выдача заказа\nOrderCommandHandler",fillcolor="#dbeafe"];
+ pg [label="PostgreSQL: одна транзакция\nCOMPLETED + запись в Outbox",fillcolor="#e0e7ff"];
+ out [label="OutboxProjector\nАвтоматическая отправка"];
+ ch [label="ClickHouse\nФакты выдачи",shape=cylinder,fillcolor="#fef3c7"];
+ view [label="CompletedOrdersStats\nГруппировка по order_id",fillcolor="#dcfce7"];
+ query [label="CompletedOrdersQuery\nПериод, количество, сумма",fillcolor="#dbeafe"];
+ cmd -> pg -> out;
+ out -> ch [label="Успех"];
+ ch -> view -> query;
+ retry [label="Ошибка передачи\nФакт ждёт повторной попытки",fillcolor="#fee2e2"];
+ out -> retry [style=dashed,label="Сбой"];
+ {rank=same;ch;retry}
+}

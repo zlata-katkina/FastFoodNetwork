@@ -1,0 +1,20 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=0.1, nodesep=0.22, ranksep=0.38, fontname="DejaVu Sans"];
+ node [shape=box, style="rounded,filled", color="#64748b", fillcolor="#f8fafc", fontname="DejaVu Sans", fontsize=15, margin="0.13,0.07"];
+ edge [fontname="DejaVu Sans", fontsize=11, color="#475569"];
+ browser [label="Браузер",fillcolor="#dbeafe"];
+ subgraph cluster_monolith {
+  label="Одно приложение на Java"; labelloc=t; labeljust=l; fontsize=14; color="#64748b"; style=rounded;
+  web [label="HTTP / веб-интерфейс"];
+  p [label="Purchasing\nзакупки",fillcolor="#fef3c7"]; i [label="Inventory\nсклад",fillcolor="#dcfce7"]; o [label="Orders\nзаказы",fillcolor="#dbeafe"];
+  a [label="Аналитика\nзапросы и обновление"];
+  {rank=same; p;i;o;a}
+  web -> p;web -> i;web -> o;web -> a;
+  p -> i [label="ReceiveStock"];
+ }
+ pg [label="PostgreSQL\nОперационные данные",shape=cylinder,fillcolor="#e0e7ff"];
+ ch [label="ClickHouse\nАналитические данные",shape=cylinder,fillcolor="#fef3c7"];
+ browser -> web [label="HTTP"];
+ p -> pg;i -> pg;o -> pg;a -> pg [style=dashed];a -> ch;
+ {rank=same; pg;ch}
+}

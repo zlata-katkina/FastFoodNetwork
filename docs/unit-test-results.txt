@@ -1,0 +1,14 @@
+PASS Purchasing: empty draft and wrong state rejected
+PASS Purchasing: acceptance requires positive check
+PASS Inventory: FEFO, expiry inclusive, blocked/expired excluded
+PASS Inventory: overspend and zero rejected without partial deduction
+PASS Inventory: repeated receipt does not increase stock twice
+PASS Inventory: write-off only expired stock; repeated write-off safe
+PASS Inventory: count is read only, stale count rejected
+PASS Inventory: fresh count adjusts and replay is idempotent
+PASS Orders: lifecycle, two dishes, snapshot, duplicate issue
+PASS Orders: valid cancellation before cooking, removal
+PASS CQRS: query handler uses restaurant timezone and read port
+PASS Outbox: failure and replay, acknowledgement after successful send
+PASS Architecture: core has no JDBC, HTTP or adapters; layered purchasing controller only calls service
+UNIT TESTS PASSED: 13
